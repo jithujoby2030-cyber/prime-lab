@@ -1,0 +1,16 @@
+{
+  "name": "prime-lab",
+  "version": "1.0.0",
+  "description": "Prime Lab - Prime number checker and generator powered by C + x86-64 assembly and Node.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

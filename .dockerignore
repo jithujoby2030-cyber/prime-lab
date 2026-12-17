@@ -1,0 +1,4 @@
+node_modules
+primecore
+npm-debug.log*
+.git

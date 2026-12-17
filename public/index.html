@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prime Lab — C and 8086 MASM Prime Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="4" height="4" rx="1" fill="currentColor" />
+            <rect x="10" y="2" width="4" height="4" rx="1" fill="currentColor" opacity="0.35" />
+            <rect x="2" y="10" width="4" height="4" rx="1" fill="currentColor" opacity="0.35" />
+            <rect x="10" y="10" width="4" height="4" rx="1" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Prime Lab</h1>
+          <p class="subtitle">C and 8086 MASM prime checker and generator</p>
+        </div>
+      </div>
+
+      <div id="health-badge" class="health-status health-loading" title="Backend binary status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="health-text">Checking core</span>
+      </div>
+    </header>
+
+    <!-- Main interactive tool card -->
+    <main class="card tool-card">
+      <div class="tabs" role="tablist" aria-label="Prime Lab tools">
+        <button
+          id="tab-check"
+          class="tab active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-check"
+          type="button"
+        >
+          Check a number
+        </button>
+        <button
+          id="tab-generate"
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-generate"
+          type="button"
+        >
+          Generate primes
+        </button>
+      </div>
+
+      <!-- Panel 1: Check a number -->
+      <section id="panel-check" class="panel" role="tabpanel" aria-labelledby="tab-check">
+        <form id="check-form" novalidate>
+          <label class="field-label" for="check-input">
+            Whole number <span class="hint">0 to 4,294,967,295</span>
+          </label>
+          <div class="input-row">
+            <input
+              id="check-input"
+              name="number"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="7919"
+              aria-describedby="check-error"
+            />
+            <button id="check-btn" class="btn-primary" type="submit">
+              <span class="btn-label">Check</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p id="check-error" class="error-msg" role="alert" hidden></p>
+        </form>
+
+        <div class="quick-examples" aria-label="Example numbers">
+          <span class="examples-label">Samples</span>
+          <button type="button" class="sample-key" data-check-sample="2">2</button>
+          <button type="button" class="sample-key" data-check-sample="9">9</button>
+          <button type="button" class="sample-key" data-check-sample="97">97</button>
+          <button type="button" class="sample-key" data-check-sample="7919">7919</button>
+          <button type="button" class="sample-key" data-check-sample="4294967291">4294967291</button>
+        </div>
+
+        <!-- Check result readout -->
+        <div id="check-result" class="result-panel" aria-live="polite" hidden>
+          <div class="result-main">
+            <div id="check-icon" class="result-icon" aria-hidden="true"></div>
+            <div class="result-copy">
+              <div id="check-verdict" class="result-verdict"></div>
+              <div id="check-meta" class="result-meta"></div>
+            </div>
+          </div>
+          <div id="check-registers" class="register-readout" aria-label="8086 register values"></div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Generate primes -->
+      <section id="panel-generate" class="panel" role="tabpanel" aria-labelledby="tab-generate" hidden>
+        <form id="generate-form" novalidate>
+          <label class="field-label" for="generate-input">
+            Upper limit N <span class="hint">0 to 1,000,000</span>
+          </label>
+          <div class="input-row">
+            <input
+              id="generate-input"
+              name="limit"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="100"
+              aria-describedby="generate-error"
+            />
+            <button id="generate-btn" class="btn-primary" type="submit">
+              <span class="btn-label">Generate</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p id="generate-error" class="error-msg" role="alert" hidden></p>
+        </form>
+
+        <div class="quick-examples" aria-label="Example limits">
+          <span class="examples-label">Samples</span>
+          <button type="button" class="sample-key" data-gen-sample="30">30</button>
+          <button type="button" class="sample-key" data-gen-sample="100">100</button>
+          <button type="button" class="sample-key" data-gen-sample="1000">1,000</button>
+          <button type="button" class="sample-key" data-gen-sample="10000">10,000</button>
+        </div>
+
+        <!-- Generate summary + chip grid -->
+        <div id="generate-output" class="generate-output" aria-live="polite" hidden>
+          <div class="generate-toolbar">
+            <div id="generate-stats" class="generate-stats"></div>
+            <button id="copy-all-btn" class="btn-secondary" type="button">
+              Copy all
+            </button>
+          </div>
+
+          <div id="prime-grid" class="prime-grid" aria-label="Generated prime numbers"></div>
+
+          <div id="load-more-wrap" class="load-more-wrap" hidden>
+            <button id="load-more-btn" class="btn-secondary" type="button">
+              Show more primes
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- How it works section -->
+    <section class="card how-card" aria-labelledby="how-heading">
+      <div class="section-head">
+        <h2 id="how-heading">How it works</h2>
+        <p class="how-intro">
+          The Express server executes the compiled <code>primecore</code> binary directly via
+          <code>execFile</code>. Below is the 16-bit 8086 MASM implementation
+          (<code>prime_8086.asm</code>) showing the same trial-division algorithm in 8086 registers.
+        </p>
+      </div>
+
+      <div class="arch-flow" aria-label="Architecture pipeline">
+        <div class="arch-step">
+          <span class="step-index">01</span>
+          <div>
+            <h3>Request validation</h3>
+            <p>Digits-only check before calling <code>/api/check</code> or <code>/api/generate</code></p>
+          </div>
+        </div>
+        <div class="arch-step">
+          <span class="step-index">02</span>
+          <div>
+            <h3>C CLI wrapper</h3>
+            <p><code>strtoul</code> enforces 0 to 4,294,967,295 and calls <code>is_prime(n)</code></p>
+          </div>
+        </div>
+        <div class="arch-step">
+          <span class="step-index">03</span>
+          <div>
+            <h3>8086 MASM procedure</h3>
+            <p>Reads <kbd class="reg">AX</kbd>, tests odd divisors up to &radic;n, returns <kbd class="reg">AL</kbd></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="asm-layout">
+        <div class="code-panel">
+          <div class="code-header">
+            <span class="code-file">prime_8086.asm — 8086 MASM</span>
+            <span class="code-abi">16-bit 8086 · <kbd class="reg">AX</kbd> &rarr; <kbd class="reg">AL</kbd></span>
+          </div>
+          <pre><code>IS_PRIME PROC
+    PUSH BX
+    PUSH CX
+    PUSH DX
+
+    CMP  AX, 2         ; compare n with 2
+    JB   NOT_PRIME     ; n &lt; 2  -&gt; not prime (0)
+    JE   YES_PRIME     ; n == 2 -&gt; prime (1)
+    TEST AX, 1         ; test lowest bit (even)
+    JZ   NOT_PRIME     ; even &gt; 2 -&gt; not prime (0)
+
+    MOV  BX, AX        ; BX = n
+    MOV  CX, 3         ; CX = divisor = 3
+CHECK_LOOP:
+    MOV  AX, CX        ; AX = divisor
+    MUL  CX            ; DX:AX = divisor * divisor
+    TEST DX, DX        ; if DX != 0, d^2 &gt;= 65536 &gt; n
+    JNZ  YES_PRIME
+    CMP  AX, BX        ; is divisor^2 &gt; n
+    JA   YES_PRIME     ; yes -&gt; no factor found, prime
+
+    MOV  AX, BX        ; dividend = n
+    XOR  DX, DX        ; clear DX for 16-bit DIV
+    DIV  CX            ; AX = n / CX, DX = n % CX
+    TEST DX, DX        ; remainder == 0
+    JZ   NOT_PRIME     ; divisible -&gt; not prime (0)
+    ADD  CX, 2         ; next odd divisor (d += 2)
+    JMP  CHECK_LOOP
+YES_PRIME:
+    MOV  AL, 1         ; return 1 (PRIME)
+    JMP  IS_PRIME_END
+NOT_PRIME:
+    XOR  AL, AL        ; return 0 (NOT_PRIME)
+IS_PRIME_END:
+    POP  DX
+    POP  CX
+    POP  BX
+    RET
+IS_PRIME ENDP</code></pre>
+        </div>
+
+        <ol class="asm-steps">
+          <li>
+            <strong>Base cases</strong>
+            <p>Values below 2 jump to <code>NOT_PRIME</code>; 2 jumps to <code>YES_PRIME</code>; even numbers exit on <code>TEST AX, 1</code>.</p>
+          </li>
+          <li>
+            <strong>16-bit bound check</strong>
+            <p><code>MUL CX</code> puts <code>d * d</code> into <kbd class="reg">DX</kbd>:<kbd class="reg">AX</kbd>. A non-zero <kbd class="reg">DX</kbd> or <code>AX &gt; BX</code> stops the loop safely up to <code>65,535</code>.</p>
+          </li>
+          <li>
+            <strong>Odd trial division</strong>
+            <p><code>DIV CX</code> leaves the remainder in <kbd class="reg">DX</kbd>. Zero exits composite; otherwise <kbd class="reg">CX</kbd> increments by 2.</p>
+          </li>
+          <li>
+            <strong>8086 return value</strong>
+            <p>The result is placed in <kbd class="reg">AL</kbd> (<code>1</code> for prime, <code>0</code> for not prime) and saved registers are restored.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Prime Lab · C + 8086 MASM</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

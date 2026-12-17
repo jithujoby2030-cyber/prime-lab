@@ -1,0 +1,6 @@
+node_modules/
+primecore
+*.exe
+*.obj
+npm-debug.log*
+.DS_Store

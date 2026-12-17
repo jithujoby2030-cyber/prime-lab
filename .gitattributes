@@ -1,0 +1,13 @@
+# Enforce LF line endings so shell scripts, Makefiles, and source files
+# work cleanly inside Linux containers and WSL2 when edited on Windows.
+* text=auto eol=lf
+
+*.sh text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+*.c text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
